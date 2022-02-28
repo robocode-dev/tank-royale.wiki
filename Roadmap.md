@@ -7,7 +7,7 @@ These are some ordinary ideas:
 
 - Boot bots from git repositories using some sort of sandbox (due to security).
 - Create a rumble like [LiteRumble](https://literumble.appspot.com/) on top of the server.
-- Support for new relevant platforms and/or programming languages.
+- Support for new relevant platforms and/or programming languages, e.g. Python.
 
 These are some crazy ideas:
 
