@@ -1,5 +1,9 @@
+Currently, the main priority is:
+- Stabilizing the bot API, server, and UI.
+
 These features are planned:
 
+- Bridge for running legacy Robocode robots as bots in Tank Royale (work in progress).
 - Javascript API distributed as Node module + sample bots for using this API.
 - Graphical debugging similar to the original Robocode.
 
