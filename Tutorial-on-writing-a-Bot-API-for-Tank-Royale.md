@@ -73,7 +73,7 @@ Cheers and Happy Christmas to everybody!
 - SERVER: Is the server process that handles the game, in this diagram is considered an autonomous process, its beahaviour is not under control of the user
 - LIB: Is the library that handles the communication with the game server, handles the requests from the Bot, handles all scaffolding necessary to make it work 
 - BOT: Is the user code that implements the Bot API
-- IntentSender: Is an ausiliary thread that handles to send the Intent to the server
+- IntentSender: Is an auxiliary thread that handles to send the Intent to the server
 - BotRunner: Is an auxiliary thread that handles to run the Bot 'run()' method and keeps bot's Intent flow 'alive' until bot itself is still running if the user stopped to do that ('run()' exited)
 
 ```mermaid
@@ -114,7 +114,7 @@ sequenceDiagram
 
     Note over BotRunner: START
     Note over IntentSender: START
-    IntentSender->>IntentSender: wait GO
+    IntentSender->>IntentSender: while is RUNNING <br> wait GO
     deactivate IntentSender
 
     BotRunner->>BOT: BOT custom run()
@@ -162,10 +162,10 @@ sequenceDiagram
     Note over LIB: notify NEXT_TURN
 
     opt Events that can occur anytime
-        SERVER--)LIB: bot-death-event <br> won-round-event <br> game-aborted-event <br> game-ended-event <br> round-ended-event
+        SERVER--)LIB: bot-death-event <br> game-aborted-event <br> game-ended-event <br> round-ended-event
         activate LIB
-        Note over SERVER,LIB: all these <br> set RUNNING to false
-        LIB--)BOT: onDeath(event) <br> onRoundWon(event) <br> onGameAborted(event) <br> onGameEnded(event) <br> onRoundEnded(event)
+        Note over SERVER,LIB: all these <br> set bot RUNNING to false
+        LIB--)BOT: onDeath(event) <br> onGameAborted(event) <br> onGameEnded(event) <br> onRoundEnded(event)
         deactivate LIB
         activate BOT
         deactivate BOT
