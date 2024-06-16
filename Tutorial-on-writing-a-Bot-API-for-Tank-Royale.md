@@ -95,10 +95,10 @@ stateDiagram-v2
             state BOT {
                 CODE(run) --> GO(run)
                 [*] --> CODE(run)
-                GO(run) --> WAIT_NEXT_TURN(run)
+                GO(run) --> WAIT_NEXT_TURN(run): intent to out_queue
                 WAIT_NEXT_TURN(run) --> CODE(run)
                 CODE(run) --> automatic_GO(automatic_go)
-                automatic_GO(automatic_go) --> WAIT_NEXT_TURN(automatic_go)
+                automatic_GO(automatic_go) --> WAIT_NEXT_TURN(automatic_go): intent to out_queue
                 WAIT_NEXT_TURN(automatic_go) --> automatic_GO(automatic_go): next turn
                 automatic_GO(automatic_go) --> [*]: RUNNING = false
             }
@@ -113,7 +113,7 @@ stateDiagram-v2
                 HANDLE_EVENT --> CALL_BOT_METHOD
                 CALL_BOT_METHOD --> HANDLE_EVENT
                 CALL_BOT_METHOD --> GO()
-                GO() --> WAIT_NEXT_TURN
+                GO() --> WAIT_NEXT_TURN: intent to out_queue
                 WAIT_NEXT_TURN --> CALL_BOT_METHOD: next turn
                 CHECK_IN_QUEUE --> [*]: RUNNING = false
             }
