@@ -64,143 +64,63 @@ Hopefully, with these insights, I'm helping someone now or in the future to have
 Cheers and Happy Christmas to everybody!
 
 ---
-
-> 10/03/2024 - Here the Sequence Diagram: **Interaction between actors**
-
-#### This should describe what I think should be (or help me find out) the best way to implement the Bot Library interaction with the user code, the library and the game server process.
-
-## Actors
-- SERVER: Is the server process that handles the game, in this diagram is considered an autonomous process, its beahaviour is not under control of the user
-- LIB: Is the library that handles the communication with the game server, handles the requests from the Bot, handles all scaffolding necessary to make it work 
-- BOT: Is the user code that implements the Bot API
-- IntentSender: Is an auxiliary thread that handles to send the Intent to the server
-- BotRunner: Is an auxiliary thread that handles to run the Bot 'run()' method and keeps bot's Intent flow 'alive' until bot itself is still running if the user stopped to do that ('run()' exited)
+> 16/06/2024 - removed the Sequence Diagram due wrong logic and difficulties to understand it, added a state diagram to show what now I think is the correct logic; It's easier to understand and does not give too much details in how to implement it.
 
 ```mermaid
-sequenceDiagram
-    participant SERVER
-    participant LIB
-    actor BOT
-    participant IntentSender
-    participant BotRunner
+stateDiagram-v2
+    state check_connection <<choice>>
+        [*] --> CONNECT
+        CONNECT --> check_connection: connection success?
+        check_connection --> [*]: no
+        state running_fork <<fork>>
+        state running_join <<join>>
+        check_connection --> running_fork: yes
+            running_fork --> MAIN
+            state MAIN {
+                state IO_fork <<fork>>
+                state IO_join <<join>>
+                    [*] --> IO_fork
+                    IO_fork --> LISTEN_MESSAGES
+                    LISTEN_MESSAGES --> ADD_TO_IN_QUEUE: message received
+                    ADD_TO_IN_QUEUE --> LISTEN_MESSAGES
+                    IO_fork --> CHECK_OUT_QUEUE
+                    CHECK_OUT_QUEUE --> SEND_MESSAGE: message
+                    SEND_MESSAGE --> CHECK_OUT_QUEUE
+                    CHECK_OUT_QUEUE --> IO_join: CONNECTION = false
+                    LISTEN_MESSAGES --> IO_join: CONNECTION = false
+                    IO_join --> [*]
+            }
 
-    activate SERVER
-    Note over BOT: the user starts the bot <br> by activating the library
-    activate BOT
+            running_fork --> BOT
+            state BOT {
+                CODE(run) --> GO(run)
+                [*] --> CODE(run)
+                GO(run) --> WAIT_NEXT_TURN(run)
+                WAIT_NEXT_TURN(run) --> CODE(run)
+                CODE(run) --> automatic_GO(automatic_go)
+                automatic_GO(automatic_go) --> WAIT_NEXT_TURN(automatic_go)
+                WAIT_NEXT_TURN(automatic_go) --> automatic_GO(automatic_go): next turn
+                automatic_GO(automatic_go) --> [*]: RUNNING = false
+            }
+            
+            running_fork --> EVENT_HANDLER
+            state EVENT_HANDLER {
+                [*] --> CHECK_IN_QUEUE
+                CHECK_IN_QUEUE --> HANDLE_QUEUE: queue not empty
+                HANDLE_QUEUE --> CHECK_IN_QUEUE: queue handled
+                HANDLE_QUEUE --> HANDLE_EVENT: event
+                HANDLE_EVENT --> HANDLE_QUEUE
+                HANDLE_EVENT --> CALL_BOT_METHOD
+                CALL_BOT_METHOD --> HANDLE_EVENT
+                CALL_BOT_METHOD --> GO()
+                GO() --> WAIT_NEXT_TURN
+                WAIT_NEXT_TURN --> CALL_BOT_METHOD: next turn
+                CHECK_IN_QUEUE --> [*]: RUNNING = false
+            }
+            
+            running_join --> [*]
+            MAIN --> running_join
+            BOT --> running_join
+            EVENT_HANDLER --> running_join
 
-    BOT->>LIB: start(json)
-    deactivate BOT
-
-    activate LIB
-    Note over LIB: connection with the server
-    Note over LIB: listening for events <br> from the server
-
-    SERVER--)LIB: roundStarted-event
-
-    Note over LIB: set RUNNING to true
-
-    activate LIB
-
-    LIB--)BOT: onRoundStarted(event)
-    activate BOT
-    deactivate BOT
-
-    LIB--)BotRunner: create a new BotRunner
-    activate BotRunner
-    
-    LIB--)IntentSender: create a new IntentSender
-    deactivate LIB
-    activate IntentSender
-
-    Note over BotRunner: START
-    Note over IntentSender: START
-    IntentSender->>IntentSender: while is RUNNING <br> wait GO
-    deactivate IntentSender
-
-    BotRunner->>BOT: BOT custom run()
-    deactivate BotRunner
-    activate BOT
-
-    loop usually doesn't return until RUNNING is true
-        opt BOT can call for a go() at any time
-            BOT->>IntentSender: go()
-            deactivate BOT
-            activate IntentSender
-            IntentSender--)LIB: sendIntent()
-            activate LIB
-            LIB--)SERVER: Intent
-            deactivate LIB
-            IntentSender->>IntentSender: wait NEXT_TURN
-            IntentSender->>BOT: return go()
-            activate BOT
-            IntentSender->>IntentSender: while is RUNNING <br> wait GO
-            deactivate IntentSender
-        end
-    end
-
-    BOT->>BotRunner: return BOT custom run()
-    deactivate BOT
-    activate BotRunner
-
-    loop while bot is RUNNING
-        BotRunner->>IntentSender: go()
-        deactivate BotRunner
-        activate IntentSender
-        IntentSender--)LIB: sendIntent()
-        activate LIB
-        LIB--)SERVER: Intent
-        deactivate LIB
-        IntentSender->>IntentSender: wait NEXT_TURN
-        IntentSender->>BotRunner: return go()
-        IntentSender->>IntentSender: while is RUNNING <br> wait GO
-        deactivate IntentSender
-    end
-    Note over BotRunner: EXIT when RUNNING is false
-
-
-    SERVER--)LIB: tick-event
-    Note over LIB: notify NEXT_TURN
-
-    opt Events that can occur anytime
-        SERVER--)LIB: bot-death-event <br> game-aborted-event <br> game-ended-event <br> round-ended-event
-        activate LIB
-        Note over SERVER,LIB: all these <br> set bot RUNNING to false
-        LIB--)BOT: onDeath(event) <br> onGameAborted(event) <br> onGameEnded(event) <br> onRoundEnded(event)
-        deactivate LIB
-        activate BOT
-        deactivate BOT
-
-        SERVER--)LIB: generic-event
-        activate LIB
-        LIB--)BOT: onGenericMethod(generic-event)
-        deactivate LIB
-        activate BOT
-        deactivate BOT
-    end
-
-    opt BOT can call for a go() at any time
-        BOT->>IntentSender: go()
-        activate IntentSender
-        IntentSender--)LIB: sendIntent()
-        activate LIB
-        LIB--)SERVER: Intent
-        deactivate LIB
-        IntentSender->>IntentSender: wait NEXT_TURN
-        IntentSender->>BOT: return go()
-        IntentSender->>IntentSender: while is RUNNING <br> wait GO
-        deactivate IntentSender
-    end
-
-    Note over LIB: @any moment<br>as the CONNECTION is false <br> set RUNNING to false <br> and the bot will EXIT
-    LIB--)BOT: onDisconnectMethod(disconnect-event)
-    activate BOT
-    deactivate BOT
-
-    deactivate LIB
-
-    Note over LIB: EXIT
-    Note over IntentSender: EXIT when RUNNING is false
-    Note over SERVER: unknown status
-   
-    deactivate SERVER
 ```
