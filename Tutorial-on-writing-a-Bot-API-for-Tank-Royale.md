@@ -1,74 +1,62 @@
-> By Davide ([SirStone](https://github.com/SirStone)) the 24th December 2023
 
-Hello
-Just the day before Christmas I want to give a present to other people who want to embark on creating an API for building bots on its own.
-I've fallen in love with the original Robocode and after almost 20 years I'm still a big fan.
+# First steps on writing a Bot API for Tank Royale
 
-More than a year passed since my opening of this discussion and now, after building, re-building, and re-re-building my API in [NIM](https://nim-lang.org/), I think I got a grasp of what it's easy and
-what is less easy and what walls I'm hitting.
+## LOGS
+- 16/06/2024
+    1. removed the Sequence Diagram due wrong logic and difficulties to understand it, added a state diagram to show what now I think is the correct logic; It's easier to understand and does not give too much details in how to implement it.
 
-These are programming 'stuff' I had to learn (I want to remember that my main goal was learning the NIM language from 0). Not all of these are strictly required, but eventually, one is supposed to think
-about using them in a project like this:
+- 28/09/2024
+    1. The text has been rewritten for clarity and to provide better guidance on how to start writing a Bot API for Tank Royale.
+    1. The state diagram has been updated to reflect what I now believe is the correct logic.
 
-- **WebSocket**: it's not possible to avoid these, the RTR (Robocode Tank Royale) engine is written around it. I found a good library that asynchronously handles everything and I'm pretty happy with it.
-- **Async**: the async concepts are easy, but a program with more than a couple of async processes is starting to become difficult to handle right.
-- **Multi threading**: It's possible to make everything work without spawning any new thread, but this is your choice, personally whit NIM I programmed the API in different ways, only with threads,
-only async, with a mix of the two, and yet can't decided which one is the best for me. My main difficulty encountered with threads is the shared memory management, maybe with other languages, it's easier.
-- **Overriding/overloading**: To give the possibility to a bot to receive events in the same way the original RTR does your API must have some *overridable* function.
+## Introduction
+Hello, my name is Davide and I'm working myself through the creation of a Bot API library written in [NIM](https://nim-lang.org/).I'm writing this post to share my experience and give some insights.
+Thsi is my current repository: [Tank Royale Bot API in NIM](https://github.com/SirStone/RTR_nim_botApi2)
+
+It's not easy to start from scratch, especially if you are not a professional programmer, but I think that this project is a good way to learn a new language or to improve your programming skills. Here are some of arguments I've encountered during my journey and I belive are common to all the languages you can choose to write your API:
+
+- **WebSocket**: it's not possible to avoid these, the RTR (Robocode Tank Royale) engine is written around it.
+- **Multi threading/async**: The library will need to use multi-threading or asynchronous programming to manage incoming messages from the server and execute custom bot code triggered by events.
+- **Overriding/overloading**: The creators of the bots will need to override/overload some methods to make the bot programmable.
 - **Environmental variables**: if you want the bots created with your API to be booted by the original [Booter](https://github.com/robocode-dev/tank-royale/tree/main/booter)  your bot needs to read from ENVs
 - **Reading from files**: the bots ingest at least 1 file from the disk, that is the JSON file that contains the "profile" of the bot.
 - **JSON**: JSON is the format of all messages between the bot and the game server, you need to program the bot to handle these.
-- **Game engine**: you need to be aware of the difference between, for example, `turnRight()`, `setTurnRight()`, and `setTurnRate()` to 'fill a [BotIntent](https://github.com/robocode-dev/tank-royale/blob/main/schema/schemas/bot-intent.yaml)'  with the right values.
-- **Efficient handling**: the bot API engine must be as most efficient as possible, in a standard game the bot has 30ms each turn to send its intent, if not less than that, and it needs to handle
-everything in a fast way so the user that creates the bot using your API have more "CPU space" to use for it's calculations.
-
-Programming a full API is a very valid way to learn a new programming language or step up with programming after learning the basics; I've made challenging decisions and had fun watching my tests start
-working bit by bit and I want to encourage others to try the same path.
-
-In my journey of learning I found a single problem related to the Nim language probably:
-
-I have difficulties finding an efficient way to make the `go()` called by the `run()` method due to its async/different thread nature and heap/stack limitations.
-I'm able to find a way to make this work but every time I can't get rid of a certain number of skipped turns, even if everything is working in a local machine and the bot is not doing anything, and this
-effect is never 0 but the magnitude is erratic.
-
-All my tests took me to these possibilities:
-1. My 12-year-old MacBook Pro lacks the technology to be able to run everything smoothly, even if the processors are not spiking at all and the overall usage is low, maybe some techniques used by Nim are
-not efficient enough on this old CPU.
-2. The server is behaving differently sometimes, after a long time is up and running maybe, after fiddling with the GUI, stopping, restarting, changing the frame rate, unbooting, and booting.
-@flemming-n-larsen maybe can share some insides about its tests/feel on the stability in the long runs. 
-3. I'm a bad programmer, at least in Nim, and still need to find the proper way to program this part.
+- **Efficient handling**: The bot API engine must be highly efficient. In a standard game, the bot has 30ms or less each turn to send its intent. It needs to handle everything quickly so that users creating bots with your API have more "CPU space" for their calculations.
 
 ## Suggestions on where to start
-These are the steps I would follow to start from scratch again:
-1. Program the way you can instantiate a new `bot` passing the JSON configuration.
-2. Program the way to start a connection with an `RTR server` and try to receive the `Handshake`.
-3. Try to answer the `Handshake` so the servers accept the bot
-4. Now try to implement the `run()` and `go()` method. This step is the most challenging for me.
-5. Implement a way to listen to messages/events coming from the server and implement its response/handling.
-6. Implement the callable function that makes the bot programmable.
-7. Implement the handling of turning/radar/gun/moving/firing correctly.
+1. First, I recommend reviewing the basic schemas available in the [Game schemas README](https://github.com/robocode-dev/tank-royale/tree/main/schema/schemas/game). This will help you understand how the game and bots communicate to make the game function.
 
-An easy way to test if the API is working is re-implementing the [Sample Bots](https://github.com/robocode-dev/tank-royale/tree/main/sample-bots), every bot is going to challenge your API with different
-functionalities and you know how a sample bot should behave. For example in this [reply](https://github.com/robocode-dev/tank-royale/discussions/52#discussioncomment-5708402) I've pasted some successful
-tests, but if you look carefully there are only a single action taken one after the others and never mixed together, good for something like `Walls` but as soon I've implemented the `VelocityBot` this was
-not working at all as intended, so I had to rethink a lot of my project.
+1. Next steps is to start creating the connection to the websocket, this is the first thing you need to do to start receiving and sending messages to the server. As soon as you connect to a server you will receive it's Handshake and when you have received this point you already should already have worked on bot initiliazation with the json file and other aspects involved in the bot creation.
 
-## Automated test
-There is no automated test already implemented and usable for your API/Bots, depending on the language of your choice you need to bring up all tests on your own, but what is possible to do, and I've
-done this, is create a test that boots up a server, boots up a Controller to send and receive the messages from the server, boot up 2 or more bots and use the Controller to command the Server to start
-the game. The Controller will receive the updates or the bot itself can test its own values; all these without using the GUI. It's really up to you how to test your API/Bots.
+1. The next step is find how to allow someone to import your API, initialize and start a bot.
 
-## End
-Hopefully, with these insights, I'm helping someone now or in the future to have a smoother approach. This project deserves more visibility due to the potential it brings to the plate.
+1. The last starting step I suggest is to create the connection to a server WebSocket. Once connected correctly, you will receive the server's handshake.
 
-Cheers and Happy Christmas to everybody!
+By just reaching this point, you should have already worked on bot initialization using the JSON file and other tedious aspects involved in bot creation, understood the basics and you should know how to continue developing your API, or at least have a good idea of how to do it.
 
----
-> 16/06/2024 - removed the Sequence Diagram due wrong logic and difficulties to understand it, added a state diagram to show what now I think is the correct logic; It's easier to understand and does not give too much details in how to implement it.
+## test your API
+As you progress, you will eventually want to test your API. But how should you do it?
+
+I found it useful to test my library by re-implementing the [Sample Bots](https://github.com/robocode-dev/tank-royale/tree/main/sample-bots). Each bot will challenge you in different ways.
+
+### Automated test
+There are no automated tests available for your API/Bots. Depending on your chosen language, you will need to create all tests yourself. One approach is to create a test that starts a server, initializes a Controller to handle messages from the server, and launches two or more bots. The Controller can then command the server to start the game. The Controller will receive updates, or the bot can test its own values.
+
+All without using the GUI.
+
+How you test your API/Bots is entirely up to you.
+
+## State Diagram
+This is the state diagram I've created to show the logic I think is the correct one to implement the Bot API for Tank Royale.
+
+It's a simple diagram that shows the main states of the bot and how they interact with each other.
+
+The diagram does not show all the details of the implementation, but it gives a good idea of the logic behind the bot and how implement it is up to you.
 
 ```mermaid
 stateDiagram-v2
     state check_connection <<choice>>
+
         [*] --> CONNECT
         CONNECT --> check_connection: connection success?
         check_connection --> [*]: no
@@ -79,48 +67,53 @@ stateDiagram-v2
             state MAIN {
                 state IO_fork <<fork>>
                 state IO_join <<join>>
+                    CALL_FOR<br><i>DISCONNECTION</i> --> [*]
                     [*] --> IO_fork
                     IO_fork --> LISTEN_MESSAGES
-                    LISTEN_MESSAGES --> ADD_TO_IN_QUEUE: message received
-                    ADD_TO_IN_QUEUE --> LISTEN_MESSAGES
-                    IO_fork --> CHECK_OUT_QUEUE
-                    CHECK_OUT_QUEUE --> SEND_MESSAGE: message
-                    SEND_MESSAGE --> CHECK_OUT_QUEUE
-                    CHECK_OUT_QUEUE --> IO_join: CONNECTION = false
-                    LISTEN_MESSAGES --> IO_join: CONNECTION = false
-                    IO_join --> [*]
+                    IO_fork --> CHECK<br><i>OUT_QUEUE</i>
+                    CHECK<br><i>OUT_QUEUE</i> --> SEND_MESSAGE: message
+                    SEND_MESSAGE --> CHECK<br><i>OUT_QUEUE</i>
+                    CHECK<br><i>OUT_QUEUE</i> --> IO_join: disconnected
+                    LISTEN_MESSAGES --> IO_join: disconnected
+                    
+                    LISTEN_MESSAGES --> HANDLE_MESSAGE: message
+                    HANDLE_MESSAGE --> CHECK_TYPE
+                    state check_type <<choice>>
+                        CHECK_TYPE --> check_type: message
+                        check_type --> ADD_MESSAGE_TO<br><i>EVENT_QUEUE</i>: type of<br><i>bot event</i>
+                        check_type --> LISTEN_MESSAGES: else
+                        ADD_MESSAGE_TO<br><i>EVENT_QUEUE</i> --> LISTEN_MESSAGES
+                    IO_join --> CALL_FOR<br><i>DISCONNECTION</i>
             }
 
             running_fork --> BOT
             state BOT {
-                CODE(run) --> GO(run)
-                [*] --> CODE(run)
-                GO(run) --> WAIT_NEXT_TURN(run): intent to out_queue
-                WAIT_NEXT_TURN(run) --> CODE(run)
-                CODE(run) --> automatic_GO(automatic_go)
-                automatic_GO(automatic_go) --> WAIT_NEXT_TURN(automatic_go): intent to out_queue
-                WAIT_NEXT_TURN(automatic_go) --> automatic_GO(automatic_go): next turn
-                automatic_GO(automatic_go) --> [*]: RUNNING = false
+                [*] --> WAIT_FOR_START
+                WAIT_FOR_START --> RUN<br><i>custom_code</i> : @START
+                RUN<br><i>custom_code</i> --> GO_1 : custom
+                GO_1 --> RUN<br><i>custom_code</i> : custom<br><i>@NEXT_TURN</i>
+                RUN<br><i>custom_code</i> --> AUTOMATIC_GO : exit from RUN<br><i>custom_code</i>
+                AUTOMATIC_GO --> GO_1 : automatic
+                GO_1 --> AUTOMATIC_GO : automatic<br><i>@NEXT_TURN</i>
+                AUTOMATIC_GO --> WAIT_FOR_START: RUNNING = false
             }
             
             running_fork --> EVENT_HANDLER
             state EVENT_HANDLER {
-                [*] --> CHECK_IN_QUEUE
-                CHECK_IN_QUEUE --> HANDLE_QUEUE: queue not empty
-                HANDLE_QUEUE --> CHECK_IN_QUEUE: queue handled
-                HANDLE_QUEUE --> HANDLE_EVENT: event
-                HANDLE_EVENT --> HANDLE_QUEUE
-                HANDLE_EVENT --> CALL_BOT_METHOD
-                CALL_BOT_METHOD --> HANDLE_EVENT
-                CALL_BOT_METHOD --> GO()
-                GO() --> WAIT_NEXT_TURN: intent to out_queue
-                WAIT_NEXT_TURN --> CALL_BOT_METHOD: next turn
-                CHECK_IN_QUEUE --> [*]: RUNNING = false
+                [*] --> CHECK<br><i>EVENT_QUEUE</i>
+                CHECK<br><i>EVENT_QUEUE</i> --> CLEAN&SORT_QUEUE: queue not empty
+                CLEAN&SORT_QUEUE --> PROCESS_ALL_EVENTS
+                PROCESS_ALL_EVENTS --> RUN_BOT_METHOD<br><i>custom_code</i>: for each event
+                PROCESS_ALL_EVENTS --> CHECK<br><i>EVENT_QUEUE</i>: queue empty
+                RUN_BOT_METHOD<br><i>custom_code</i> --> PROCESS_ALL_EVENTS
+                RUN_BOT_METHOD<br><i>custom_code</i> --> GO_2
+                GO_2 --> RUN_BOT_METHOD<br><i>custom_code</i>:<i>@NEXT_TURN</i>
+                CHECK<br><i>EVENT_QUEUE</i> --> [*]: RUNNING = false
             }
             
             running_join --> [*]
             MAIN --> running_join
-            BOT --> running_join
-            EVENT_HANDLER --> running_join
-
+            BOT --> running_join : exit @DISCONNECTION
+            EVENT_HANDLER --> running_join : exit @DISCONNECTION
 ```
+Diagram created with [Mermaid](https://mermaid-js.github.io/mermaid/#/)
