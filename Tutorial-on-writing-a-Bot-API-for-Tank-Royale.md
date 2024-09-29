@@ -1,38 +1,32 @@
 
-# First steps on writing a Bot API for Tank Royale
-
-## LOGS
-- 16/06/2024
-    1. removed the Sequence Diagram due wrong logic and difficulties to understand it, added a state diagram to show what now I think is the correct logic; It's easier to understand and does not give too much details in how to implement it.
-
-- 28/09/2024
-    1. The text has been rewritten for clarity and to provide better guidance on how to start writing a Bot API for Tank Royale.
-    1. The state diagram has been updated to reflect what I now believe is the correct logic.
+# Tutorial on writing a Bot API for Tank Royale
 
 ## Introduction
 Hello, my name is Davide and I'm working myself through the creation of a Bot API library written in [NIM](https://nim-lang.org/).I'm writing this post to share my experience and give some insights.
 Thsi is my current repository: [Tank Royale Bot API in NIM](https://github.com/SirStone/RTR_nim_botApi2)
 
-It's not easy to start from scratch, especially if you are not a professional programmer, but I think that this project is a good way to learn a new language or to improve your programming skills. Here are some of arguments I've encountered during my journey and I belive are common to all the languages you can choose to write your API:
+This document is intended to help you create a Bot API for Tank Royale, a game where you can create your own bots and make them fight against each other. My guidelines are based on my experience and I cant guarantee that are the best way to do it, but I hope they can anybody that wants to start this journey.
 
-- **WebSocket**: it's not possible to avoid these, the RTR (Robocode Tank Royale) engine is written around it.
-- **Multi threading/async**: The library will need to use multi-threading or asynchronous programming to manage incoming messages from the server and execute custom bot code triggered by events.
-- **Overriding/overloading**: The creators of the bots will need to override/overload some methods to make the bot programmable.
-- **Environmental variables**: if you want the bots created with your API to be booted by the original [Booter](https://github.com/robocode-dev/tank-royale/tree/main/booter)  your bot needs to read from ENVs
-- **Reading from files**: the bots ingest at least 1 file from the disk, that is the JSON file that contains the "profile" of the bot.
-- **JSON**: JSON is the format of all messages between the bot and the game server, you need to program the bot to handle these.
-- **Efficient handling**: The bot API engine must be highly efficient. In a standard game, the bot has 30ms or less each turn to send its intent. It needs to handle everything quickly so that users creating bots with your API have more "CPU space" for their calculations.
+
+## Common Considerations for Writing a Bot API
+When writing a Bot API, you will need to address several common considerations:
+
+- **WebSocket:** These are unavoidable as the RTR (Robocode Tank Royale) engine relies on them.
+- **Multi-threading/async:** The library must use multi-threading or asynchronous programming to manage incoming messages from the server and execute custom bot code triggered by events.
+- **Overriding/overloading:** Bot creators will need to override or overload methods to make the bot programmable.
+- **Environmental variables:** To ensure bots created with your API can be booted by the original Booter, your bot must read from environment variables.
+- **Reading from disk:** Bots must ingest at least one file from the disk, specifically the JSON file containing the bot's "profile."
+- **JSON:** JSON is the format for all messages between the bot and the game server, so you need to program the bot to handle these.
+- **Efficient handling:** The bot API engine must be highly efficient. In a standard game, the bot has 30ms or less each turn to send its intent. It needs to handle everything quickly to provide more "CPU space" for user calculations.
 
 ## Suggestions on where to start
-1. First, I recommend reviewing the basic schemas available in the [Game schemas README](https://github.com/robocode-dev/tank-royale/tree/main/schema/schemas/game). This will help you understand how the game and bots communicate to make the game function.
+1. I recommend reviewing the basic schemas available in the [Game schemas README](https://github.com/robocode-dev/tank-royale/tree/main/schema/schemas/game). This will help you understand how the game and bots communicate to make the game function.
 
-1. Next steps is to start creating the connection to the websocket, this is the first thing you need to do to start receiving and sending messages to the server. As soon as you connect to a server you will receive it's Handshake and when you have received this point you already should already have worked on bot initiliazation with the json file and other aspects involved in the bot creation.
+1. Find how to allow someone to import your API, initialize and start a bot.
 
-1. The next step is find how to allow someone to import your API, initialize and start a bot.
+1. Start with creating the connection to the server with websockets; this is the first thing you need to do to start receiving and sending messages to the server. As soon as you connect to a server you will receive it's Handshake and when you have received this point you already should already have worked on bot initiliazation with the json file and other aspects involved in the bot creation.
 
-1. The last starting step I suggest is to create the connection to a server WebSocket. Once connected correctly, you will receive the server's handshake.
-
-By just reaching this point, you should have already worked on bot initialization using the JSON file and other tedious aspects involved in bot creation, understood the basics and you should know how to continue developing your API, or at least have a good idea of how to do it.
+By completing these three points, you should have already worked on bot initialization using the JSON file, established communication with the server, and addressed other tedious aspects of bot creation. You should now understand the basics and have a clear idea of how to continue developing your API.
 
 ## test your API
 As you progress, you will eventually want to test your API. But how should you do it?
