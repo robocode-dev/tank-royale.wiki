@@ -1,11 +1,8 @@
-
-# Tutorial on writing a Bot API for Tank Royale
-
 ## Introduction
 Hello, my name is Davide and I'm working myself through the creation of a Bot API library written in [NIM](https://nim-lang.org/).I'm writing this post to share my experience and give some insights.
 Thsi is my current repository: [Tank Royale Bot API in NIM](https://github.com/SirStone/RTR_nim_botApi2)
 
-This document is intended to help you create a Bot API for Tank Royale, a game where you can create your own bots and make them fight against each other. My guidelines are based on my experience and I cant guarantee that are the best way to do it, but I hope they can anybody that wants to start this journey.
+This document is intended to help you create a Bot API for Tank Royale, a game where you can create your own bots and make them fight against each other. My guidelines are based on my experience and I can't guarantee that they are the best way to do it, but I hope they can help anybody that wants to start this journey.
 
 
 ## Common Considerations for Writing a Bot API
