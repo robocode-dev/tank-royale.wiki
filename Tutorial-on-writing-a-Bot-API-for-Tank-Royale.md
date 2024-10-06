@@ -1,8 +1,8 @@
 ## Introduction
-Hello, my name is Davide and I'm working myself through the creation of a Bot API library written in [NIM](https://nim-lang.org/).I'm writing this post to share my experience and give some insights.
-Thsi is my current repository: [Tank Royale Bot API in NIM](https://github.com/SirStone/RTR_nim_botApi2)
+Hello, my name is Davide and I'm working my way through the creation of a Bot API library written in [NIM](https://nim-lang.org/). I'm writing this post to share my experience and give some insights.
+This is my current repository: [Tank Royale Bot API in NIM](https://github.com/SirStone/RTR_nim_botApi2)
 
-This document is intended to help you create a Bot API for Tank Royale, a game where you can create your own bots and make them fight against each other. My guidelines are based on my experience and I can't guarantee that they are the best way to do it, but I hope they can help anybody that wants to start this journey.
+This document is intended to help you create a Bot API for Tank Royale, a game where you can create your own bots and make them fight against each other. My guidelines are based on my experience and I can't guarantee that they are the best way to do it, but I hope they can help anybody who wants to start this journey.
 
 
 ## Common Considerations for Writing a Bot API
@@ -19,11 +19,11 @@ When writing a Bot API, you will need to address several common considerations:
 ## Suggestions on where to start
 1. I recommend reviewing the basic schemas available in the [Game schemas README](https://github.com/robocode-dev/tank-royale/tree/main/schema/schemas/game). This will help you understand how the game and bots communicate to make the game function.
 
-1. Find how to allow someone to import your API, initialize and start a bot.
+2. Find how to allow someone to import your API, initialize and start a bot.
 
-1. Start with creating the connection to the server with websockets; this is the first thing you need to do to start receiving and sending messages to the server. As soon as you connect to a server you will receive it's Handshake and when you have received this point you already should already have worked on bot initiliazation with the json file and other aspects involved in the bot creation.
+3. Start with creating the connection to the server with WebSockets; this is the first thing you need to do to start receiving and sending messages to the server. As soon as you connect to a server, you will receive its handshake json message, if you do you have successfully connected to the server, answer it with your botHandshake and the programming fun will follow.
 
-By completing these three points, you should have already worked on bot initialization using the JSON file, established communication with the server, and addressed other tedious aspects of bot creation. You should now understand the basics and have a clear idea of how to continue developing your API.
+With these tasks completed, you should now have a solid understanding of the basics and a clear direction for further developing your API.
 
 ## test your API
 As you progress, you will eventually want to test your API. But how should you do it?
@@ -33,7 +33,7 @@ I found it useful to test my library by re-implementing the [Sample Bots](https:
 ### Automated test
 There are no automated tests available for your API/Bots. Depending on your chosen language, you will need to create all tests yourself. One approach is to create a test that starts a server, initializes a Controller to handle messages from the server, and launches two or more bots. The Controller can then command the server to start the game. The Controller will receive updates, or the bot can test its own values.
 
-All without using the GUI.
+**All these steps are possible without using the GUI**
 
 How you test your API/Bots is entirely up to you.
 
@@ -67,8 +67,8 @@ stateDiagram-v2
                     CHECK<br><i>OUT_QUEUE</i> --> IO_join: disconnected
                     LISTEN_MESSAGES --> IO_join: disconnected
                     
-                    LISTEN_MESSAGES --> HANDLE_MESSAGE: message
-                    HANDLE_MESSAGE --> CHECK_TYPE
+                    LISTEN_MESSAGES --> HANDLE_MESSAGE<br><br>RUNNIG_and<br>nextTurn<br>handled_here: message
+                    HANDLE_MESSAGE<br><br>RUNNIG_and<br>nextTurn<br>handled_here --> CHECK_TYPE
                     state check_type <<choice>>
                         CHECK_TYPE --> check_type: message
                         check_type --> ADD_MESSAGE_TO<br><i>EVENT_QUEUE</i>: type of<br><i>bot event</i>
@@ -81,30 +81,30 @@ stateDiagram-v2
             state BOT {
                 [*] --> WAIT_FOR_START
                 WAIT_FOR_START --> RUN<br><i>custom_code</i> : @START
-                RUN<br><i>custom_code</i> --> GO_1 : custom
-                GO_1 --> RUN<br><i>custom_code</i> : custom<br><i>@NEXT_TURN</i>
-                RUN<br><i>custom_code</i> --> AUTOMATIC_GO : exit from RUN<br><i>custom_code</i>
-                AUTOMATIC_GO --> GO_1 : automatic
-                GO_1 --> AUTOMATIC_GO : automatic<br><i>@NEXT_TURN</i>
-                AUTOMATIC_GO --> WAIT_FOR_START: RUNNING = false
+                RUN<br><i>custom_code</i> --> REMOVE_OLD_EVENTS<br><i>EVENT_QUEUE</i>: GO<br>from RUN()
+                REMOVE_OLD_EVENTS<br><i>EVENT_QUEUE</i> --> SORT_BY_PRIORITY<br><i>EVENT_QUEUE</i>
+                SORT_BY_PRIORITY<br><i>EVENT_QUEUE</i> --> HANDLE_QUEUE<br><i>EVENT_QUEUE</i>
+                HANDLE_QUEUE<br><i>EVENT_QUEUE</i> --> STILL_VALID?:pop()
+                state check_validity <<choice>>
+                    STILL_VALID? --> check_validity
+                    check_validity --> HANDLE_QUEUE<br><i>EVENT_QUEUE</i>: no<br>drop event
+                    check_validity --> RUN_BOT_EVENT_CODE<br><i>custom_code</i>: yes
+                RUN_BOT_EVENT_CODE<br><i>custom_code</i> --> HANDLE_QUEUE<br><i>EVENT_QUEUE</i>: no GO
+                RUN_BOT_EVENT_CODE<br><i>custom_code</i> --> REMOVE_OLD_EVENTS<br><i>EVENT_QUEUE</i>: GO<br>from custom event
+                HANDLE_QUEUE<br><i>EVENT_QUEUE</i> --> SEND_INTENT: @queue empty
+                SEND_INTENT --> WAIT_NEXT_TURN
+                WAIT_NEXT_TURN --> RUN<br><i>custom_code</i>: @nextTurn<br>if from<br>RUN
+                WAIT_NEXT_TURN --> AUTOMATIC_GO: @nextTurn<br>if from<br>AUTOMATIC_GO
+                
+                RUN<br><i>custom_code</i> --> AUTOMATIC_GO : @exit from RUN<br><i>custom_code</i>
+                AUTOMATIC_GO --> REMOVE_OLD_EVENTS<br><i>EVENT_QUEUE</i>: GO<br>from AUTOMATIC_GO
+                AUTOMATIC_GO --> WAIT_FOR_START: @RUNNING = false
             }
             
-            running_fork --> EVENT_HANDLER
-            state EVENT_HANDLER {
-                [*] --> CHECK<br><i>EVENT_QUEUE</i>
-                CHECK<br><i>EVENT_QUEUE</i> --> CLEAN&SORT_QUEUE: queue not empty
-                CLEAN&SORT_QUEUE --> PROCESS_ALL_EVENTS
-                PROCESS_ALL_EVENTS --> RUN_BOT_METHOD<br><i>custom_code</i>: for each event
-                PROCESS_ALL_EVENTS --> CHECK<br><i>EVENT_QUEUE</i>: queue empty
-                RUN_BOT_METHOD<br><i>custom_code</i> --> PROCESS_ALL_EVENTS
-                RUN_BOT_METHOD<br><i>custom_code</i> --> GO_2
-                GO_2 --> RUN_BOT_METHOD<br><i>custom_code</i>:<i>@NEXT_TURN</i>
-                CHECK<br><i>EVENT_QUEUE</i> --> [*]: RUNNING = false
-            }
+
             
             running_join --> [*]
             MAIN --> running_join
             BOT --> running_join : exit @DISCONNECTION
-            EVENT_HANDLER --> running_join : exit @DISCONNECTION
 ```
 Diagram created with [Mermaid](https://mermaid-js.github.io/mermaid/#/)
