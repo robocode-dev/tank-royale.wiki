@@ -37,13 +37,39 @@ There are no automated tests available for your API/Bots. Depending on your chos
 
 How you test your API/Bots is entirely up to you.
 
-## State Diagram
-This is the state diagram I've created to show the logic I think is the correct one to implement the Bot API for Tank Royale.
+## Utility Diagrams
 
-It's a simple diagram that shows the main states of the bot and how they interact with each other.
+> [!NOTE]
+> Here I will add/remove/modify the diagrams I use keep track of how the bot "engine" works. I want to keep these diagrams the most generic as possible, in order to keep them separated from any particular implementation.
 
-The diagram does not show all the details of the implementation, but it gives a good idea of the logic behind the bot and how implement it is up to you.
+### The GO() function and event handling
+This state diagram should accurately represent the functioning of the original API, starting from the point at which the _go()_ function is called. This is the most critical and intricate aspect of the API, and merits a diagram of its own. 
+```mermaid
+stateDiagram-v2
+    [*] --> GO
+    GO --> [*]: bot is not running
+    GO --> CHECK_INTENT_TURN: bot is running
+    CHECK_INTENT_TURN --> DISPATCH_EVENTS: intent not sent this turn
+    CHECK_INTENT_TURN --> WAIT_NEXT_TURN: intent already sent
+    DISPATCH_EVENTS --> REMOVE_OLD_EVENTS
+    REMOVE_OLD_EVENTS --> SORT_EVENTS
+    SORT_EVENTS --> WHILE_RUNNING
+    WHILE_RUNNING --> PICK_EVENT: is running 
+    PICK_EVENT --> SAVE_CURRENT_EVENT: else
+    SAVE_CURRENT_EVENT --> REMOVE_FROM_QUEUE
+    REMOVE_FROM_QUEUE --> DISPATCH_EVENT
+    DISPATCH_EVENT --> SET_CURRENT_PRIORITY: no GO called
+    SET_CURRENT_PRIORITY --> WHILE_RUNNING
+    PICK_EVENT --> SEND_INTENT: same event or <br>no event picked
+    SEND_INTENT --> WAIT_NEXT_TURN
+    WHILE_RUNNING --> SEND_INTENT: not running
+    WAIT_NEXT_TURN --> [*]: NEXT_TURN
+    DISPATCH_EVENT --> GO: GO can be called
+```
 
+### State diagram for the full engine
+> [!CAUTION]
+> This diagram is a tentative to put down the full API engine, I don't like it to the very end and I suggest you to use a critical eye when looking at it. I will, one day, replace it with a better version, hopefully...
 ```mermaid
 stateDiagram-v2
     state check_connection <<choice>>
@@ -107,4 +133,5 @@ stateDiagram-v2
             MAIN --> running_join
             BOT --> running_join : exit @DISCONNECTION
 ```
-Diagram created with [Mermaid](https://mermaid-js.github.io/mermaid/#/)
+
+Diagrams created with [Mermaid](https://mermaid-js.github.io/mermaid/#/)
