@@ -1,19 +1,29 @@
-Currently, the main priority is:
-- Stabilizing the bot API, server, and UI.
+# 🚀 Planned Features
 
-These features are planned:
+- **Legacy Robocode Bridge**  
+  Enable legacy Robocode robots to run as bots within Tank Royale via a compatibility bridge. *(🚧 In development)*
 
-- Bridge for running legacy Robocode robots as bots in Tank Royale (work in progress).
-- Javascript API distributed as Node module + sample bots for using this API.
-- Graphical debugging similar to the original Robocode.
+- **WebAssembly Bot API**  
+  Introduce a Bot API that supports WebAssembly, allowing bots to run securely and efficiently in modern environments.
 
-These are some ordinary ideas:
+---
 
-- Boot bots from git repositories using some sort of sandbox (due to security).
-- Create a rumble like [LiteRumble](https://literumble.appspot.com/) on top of the server.
-- Support for new relevant platforms and/or programming languages, e.g. Python.
+# 💡 Solid Ideas Worth Exploring
 
-These are some crazy ideas:
+- **GitHub Bot Bootstrapping**  
+  Allow bots to be booted directly from GitHub repositories using a secure sandboxed environment to mitigate risks.
 
-- Provide a game mode with levels, where a bot must defeat better and better bots. A way to measure how good a bot is, but also a way to improve a bot.
-- Introduce new game modes like e.g. capture the flag (visit X number of flags), king of the hill (stay in some random areas for the longest time), rabbit (receive the least damage, when you are the rabbit/target).
+- **Server-Based Rumble Platform**  
+  Build a rumble-style competition system (inspired by [LiteRumble](https://literumble.appspot.com/)) on top of the Tank Royale server for continuous bot battles and rankings.
+
+---
+
+# 🤯 Wild & Ambitious Concepts
+
+- **Progressive Challenge Mode**  
+  Create a level-based game mode where bots must defeat increasingly stronger opponents. This would serve both as a skill benchmark and a training ground for bot improvement.
+
+- **Alternative Game Modes**
+  - *Capture the Flag*: Bots must reach and "capture" a series of flag points.
+  - *King of the Hill*: Bots compete to control randomly placed zones for the longest time.
+  - *Rabbit Mode*: One bot becomes the "rabbit" and must avoid damage while others try to hunt it down.
