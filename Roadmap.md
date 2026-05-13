@@ -3,12 +3,12 @@
 - **Legacy Robocode Bridge**  
   Enable legacy Robocode robots to run as bots within Tank Royale via a compatibility bridge. *(🚧 In development)*
 
-- **WebAssembly Bot API**  
-  Introduce a Bot API that supports WebAssembly, allowing bots to run securely and efficiently in modern environments.
-
 ---
 
 # 💡 Solid Ideas Worth Exploring
+
+- **Web-Based Bot IDE**  
+  A browser-based environment for writing and testing bots with syntax highlighting across supported languages and optional AI coding assistance (bring your own key).
 
 - **GitHub Bot Bootstrapping**  
   Allow bots to be booted directly from GitHub repositories using a secure sandboxed environment to mitigate risks.
